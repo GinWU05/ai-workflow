@@ -1,126 +1,153 @@
 # AI Workflow
 
-工单智能问数平台 — 从 Dify 低代码迁移到 **LangChain + LangGraph** 纯代码实现。
+Ticket Intelligent Query Platform — migrating from Dify low-code to a **LangChain + LangGraph** pure-code implementation.
 
-小步迭代，每个版本独立可跑、可演示。
+Small iterations. Each version runs independently and is demo-ready.
 
-## 技术栈
+[中文](README.zh.md) | English
 
-- **后端**：FastAPI + Python 3.13
-- **LLM 编排**：LangChain（chat model、embeddings、output parser）
-- **工作流引擎**：LangGraph（替代 Dify 工作流，核心亮点）
-- **向量数据库**：PostgreSQL + pgvector
-- **Embeddings**：OpenAI 兼容接口
-- **前端**：React + Vite（v0.6+）
+## Tech Stack
 
-## 当前版本：v0.1
+- **Backend**: FastAPI + Python 3.14.4
+- **LLM Orchestration**: LangChain (chat model, embeddings, output parser)
+- **Workflow Engine**: LangGraph (replaces Dify workflows — core highlight)
+- **Vector Store**: PostgreSQL + pgvector
+- **Embeddings**: OpenAI-compatible API
+- **Frontend**: React + Vite (v0.6+)
 
-最小可跑版本 — FastAPI + LangChain + SSE 流式对话。
+## Current Version: v0.1
+
+Minimum viable version — FastAPI + LangChain + SSE streaming chat.
 
 ```
-用户 → POST /api/chat → LangChain ChatOpenAI → SSE 流式返回
+User → POST /api/chat → LangChain ChatOpenAI → SSE streaming response
 ```
 
-已实现：
-- FastAPI 项目骨架 + CORS 中间件
-- LangChain ChatOpenAI 封装（支持 OpenAI 兼容接口）
-- SSE 流式对话接口
-- Pydantic Settings 配置管理
-- Health check 端点
+What's implemented:
+- FastAPI project skeleton + CORS middleware
+- LangChain ChatOpenAI wrapper (supports OpenAI-compatible APIs)
+- SSE streaming chat endpoint
+- Pydantic Settings configuration management
+- Health check endpoint
 
-## 快速开始
+## Quick Start
+
+Prerequisite: [uv](https://docs.astral.sh/uv/)
+
+### First Run
 
 ```bash
-# 1. 克隆
+# 1. Clone
 git clone git@github.com:GinWU05/ai-workflow.git
 cd ai-workflow
 
-# 2. 确保 python3-venv 可用（Debian/Ubuntu 需要安装）
-sudo apt install python3-venv
+# 2. Set Python version
+PYTHON_VERSION=3.14.4
 
-# 3. 创建虚拟环境
-python3 -m venv .venv
+# 3. Install Python and create virtual environment
+uv python install $PYTHON_VERSION
+uv venv .venv --python $PYTHON_VERSION
 source .venv/bin/activate
 
-# 4. 安装依赖
-pip install -r requirements.txt
+# 4. Install dependencies
+uv pip install -r requirements.txt
 
-# 5. 配置环境变量
+# 5. Configure environment variables
 cp .env.example .env
-# 编辑 .env，填入你的 LLM_API_KEY
+# Edit .env, fill in your LLM_API_KEY
 
-# 6. 启动
-uvicorn app.main:app --reload
+# 5. Start
+uvicorn app.main:app --host 0.0.0.0 --reload
+
+# 6. After confirming it works, pin Python version
+uv python pin $PYTHON_VERSION
 ```
 
-### 验证
+### Every Time You Start
 
 ```bash
-curl -N http://localhost:8000/api/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message": "你好"}'
+cd ai-workflow
+source .venv/bin/activate
+uvicorn app.main:app --host 0.0.0.0 --reload
+
+# When stopping development
+deactivate
 ```
 
-健康检查：`curl http://localhost:8000/health`
+### Reset Project
 
-## 环境变量
+```bash
+deactivate
+rm -rf .venv app/__pycache__
 
-- `LLM_API_KEY` — LLM API 密钥（必填）
-- `LLM_BASE_URL` — LLM API 地址，默认 `https://api.openai.com/v1`
-- `LLM_MODEL` — 模型名称，默认 `gpt-4o-mini`
+# Optionally remove uv-managed Python 3.14
+# uv python uninstall 3.14
+```
 
-## 项目结构
+### Verify
+
+```bash
+curl -N -X POST http://localhost:8000/api/chat/ \
+  -H "Content-Type: application/json" \
+  -d '{"message": "Hello"}'
+```
+
+Health check: `curl http://localhost:8000/health`
+
+## Environment Variables
+
+- `LLM_API_KEY` — LLM API key (required)
+- `LLM_BASE_URL` — LLM API base URL, default `https://api.openai.com/v1`
+- `LLM_MODEL` — Model name, default `gpt-4o-mini`
+
+## Project Structure
 
 ```
 ai-workflow/
 ├── app/
-│   ├── main.py              # FastAPI 入口
-│   ├── config.py            # Pydantic Settings 配置
+│   ├── main.py              # FastAPI entry
+│   ├── config.py            # Pydantic Settings config
 │   ├── api/
-│   │   └── chat.py          # 对话接口 (SSE)
+│   │   └── chat.py          # Chat endpoint (SSE)
 │   ├── core/
-│   │   └── llm.py           # LLM 封装 (ChatOpenAI)
+│   │   └── llm.py           # LLM wrapper (ChatOpenAI)
 │   ├── models/
-│   │   └── schemas.py       # Pydantic 请求/响应模型
+│   │   └── schemas.py       # Pydantic request/response models
 ├── docs/
-│   ├── plan-v1.md           # v1 迭代计划（自写引擎 + 内存模拟）
-│   └── plan-v2.md           # v2 迭代计划（LangChain + pgvector，当前）
+│   ├── plan-v1.md           # v1 iteration plan (hand-built engine + memory sim)
+│   └── plan-v2.md           # v2 iteration plan (LangChain + pgvector)
 ├── requirements.txt
 ├── .env.example
-└── README.md
+├── README.md
+└── README.zh.md
 ```
 
-## 迭代路线
+## Roadmap
 
-- **v0.1** — 能聊天 ✅ （当前版本）
-- **v0.2** — 有记忆的对话（ConversationBufferMemory + 会话管理）
-- **v0.3** — RAG 知识库（文档切片 → Embedding → pgvector 检索）
-- **v0.4** — LangGraph 工作流引擎（条件分支、追问节点）
-- **v0.5** — Agent 模式（ReAct + Tool Calling）
-- **v0.6** — React 前端工作台
-- **v0.7** — Docker 部署 + 完整文档
+- **v0.1** — Chat works ✅ (current)
+- **v0.2** — Conversational memory (ConversationBufferMemory + session management)
+- **v0.3** — RAG knowledge base (doc chunking → Embedding → pgvector retrieval)
+- **v0.4** — LangGraph workflow engine (conditional branching, follow-up nodes)
+- **v0.5** — Agent mode (ReAct + Tool Calling)
+- **v0.6** — React frontend workbench
+- **v0.7** — Docker deployment + full docs
 
-详细计划见 `docs/plan-v2.md`。
+See `docs/plan-v2.md` for detailed plans.
 
-## API 端点
+## API Endpoints
 
-- `POST /api/chat` — 流式对话（SSE）
-- `GET /health` — 健康检查
+- `POST /api/chat` — Streaming chat (SSE)
+- `GET /health` — Health check
 
-## 设计原则
+## Design Principles
 
-- 每个版本独立可跑，不依赖未完成功能
-- LangChain 组件用官方推荐方式，方便讲清原理
-- 配置外置（.env），不硬编码 API key
-- 代码结构清晰，模块职责单一
+- Each version runs independently, no dependency on unfinished features
+- LangChain components used per official recommendations — easy to explain the internals
+- Configuration externalized (.env), no hardcoded API keys
+- Clean code structure, single-responsibility modules
 
 ## Out of Scope
 
-- 用户认证
-- 分布式数据库
-- 水平扩展
-- Go 后端
-
-## License
-
-Private repo.
+- User authentication
+- Distributed database
+- Horizontal scaling
