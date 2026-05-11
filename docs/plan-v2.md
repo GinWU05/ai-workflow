@@ -13,7 +13,7 @@
 - **后端**：FastAPI + Python 3.11
 - **LLM 编排**：LangChain（chat model、embeddings、output parser）
 - **工作流引擎**：LangGraph（替代 Dify 工作流，核心亮点）
-- **向量数据库**：ChromaDB（本地嵌入式，零运维）
+- **向量数据库**：PostgreSQL + pgvector（关系型 + 向量检索合一）
 - **Embeddings**：OpenAI 兼容接口（或本地模型）
 - **前端**：React + Vite
 
@@ -68,7 +68,7 @@
               ↓
          文档切片(RecursiveCharacterTextSplitter)
               ↓
-         Embedding → 存入 ChromaDB
+         Embedding → 存入 PostgreSQL (pgvector)
               ↓
          检索相关片段 → 拼接上下文 → LLM 生成回答
 ```
@@ -76,7 +76,7 @@
 交付物：
 - 文档切片：RecursiveCharacterTextSplitter
 - Embedding 生成：OpenAI 兼容 embedding 接口
-- ChromaDB 持久化存储
+- PostgreSQL (pgvector) 向量存储与持久化
 - 示例文档：3-5 条工单规则（JSON 或 Markdown）
 - 接口：
   - POST /api/knowledge/index — 索引文档
@@ -163,7 +163,7 @@ React 单页应用，能交互演示。
 
 交付物：
 - Dockerfile
-- docker-compose.yml（app + ChromaDB 持久化）
+- docker-compose.yml（app + PostgreSQL with pgvector）
 - README.md（架构图、启动方式、接口文档）
 - 同步项目文档和说明
 
@@ -184,7 +184,7 @@ ai-workflow/
 │   ├── core/
 │   │   ├── llm.py               # LLM 封装（LangChain ChatModel）
 │   │   ├── memory.py             # 对话记忆管理
-│   │   ├── rag.py               # RAG pipeline（LangChain + ChromaDB）
+│   │   ├── rag.py               # RAG pipeline（LangChain + pgvector）
 │   │   ├── workflow.py           # LangGraph 工作流定义
 │   │   └── agent.py              # LangGraph ReAct Agent
 │   ├── models/
@@ -227,7 +227,7 @@ ai-workflow/
 ## Out of Scope
 
 - 用户认证 — 非核心
-- 分布式数据库 — ChromaDB + 内存够用
+- 分布式数据库 — PostgreSQL + 内存够用
 - 水平扩展 — 单机 demo 足够
 - Go 后端 — Python 是本项目选定栈
 
