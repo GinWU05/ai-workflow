@@ -1,4 +1,4 @@
-# AI Workflow — Plan v2
+# AI Workflow — Plan
 
 ## 目标
 
@@ -10,7 +10,7 @@
 
 ## 技术栈
 
-- **后端**：FastAPI + Python 3.11
+- **后端**：FastAPI + Python 3.14.4
 - **LLM 编排**：LangChain（chat model、embeddings、output parser）
 - **工作流引擎**：LangGraph（替代 Dify 工作流，核心亮点）
 - **向量数据库**：PostgreSQL + pgvector（关系型 + 向量检索合一）
@@ -204,23 +204,33 @@ ai-workflow/
 │   └── vite.config.ts
 ├── docker-compose.yml
 ├── Dockerfile
-├── requirements.txt
+├── pyproject.toml          # 项目元数据与直接依赖
+├── uv.lock                 # 完整依赖锁定文件
+├── .python-version         # 项目 Python 版本
 ├── .env.example
-└── README.md
+├── README.md
+└── README-zh.md
 ```
+
+---
+
+## 依赖管理
+
+- 使用 `pyproject.toml` 维护直接依赖。
+- 使用 `uv.lock` 锁定完整依赖树。
+- 不维护 `requirements.txt`；如部署平台需要，再用 `uv export` 生成。
+- 开发启动统一使用 `uv sync` 和 `uv run`，不手动维护虚拟环境安装步骤。
 
 ---
 
 ## 设计决策
 
-| 模块 | 实现 | 设计意图 |
-|---|---|---|
-| 大模型能力接入 | core/llm.py | 流式调用原理、token 计算、错误重试策略 |
-| LangGraph 工作流引擎 | core/workflow.py | DAG 拓扑排序执行、状态管理、条件分支 |
-| RAG 知识库检索 | core/rag.py | 文档切片策略、embedding 选型、检索质量优化 |
-| ReAct Agent | core/agent.py | Tool Calling、多轮推理循环、工具自主选择 |
-| API 接口设计 | schemas.py + api/ | Pydantic 类型校验、结构化输出 |
-| 前端工作台 | frontend/ | SSE 流式渲染、工作流状态可视化 |
+- **大模型能力接入**：`core/llm.py` — 流式调用原理、token 计算、错误重试策略
+- **LangGraph 工作流引擎**：`core/workflow.py` — DAG 拓扑排序执行、状态管理、条件分支
+- **RAG 知识库检索**：`core/rag.py` — 文档切片策略、embedding 选型、检索质量优化
+- **ReAct Agent**：`core/agent.py` — Tool Calling、多轮推理循环、工具自主选择
+- **API 接口设计**：`schemas.py` + `api/` — Pydantic 类型校验、结构化输出
+- **前端工作台**：`frontend/` — SSE 流式渲染、工作流状态可视化
 
 ---
 

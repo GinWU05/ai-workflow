@@ -4,7 +4,7 @@ Ticket Intelligent Query Platform — migrating from Dify low-code to a **LangCh
 
 Small iterations. Each version runs independently and is demo-ready.
 
-[中文](README.zh.md) | English
+[中文](README-zh.md) | English
 
 ## Tech Stack
 
@@ -41,44 +41,31 @@ Prerequisite: [uv](https://docs.astral.sh/uv/)
 git clone git@github.com:GinWU05/ai-workflow.git
 cd ai-workflow
 
-# 2. Set Python version
+# 2. Install Python and sync dependencies
 PYTHON_VERSION=3.14.4
-
-# 3. Install Python and create virtual environment
 uv python install $PYTHON_VERSION
-uv venv .venv --python $PYTHON_VERSION
-source .venv/bin/activate
+uv sync
 
-# 4. Install dependencies
-uv pip install -r requirements.txt
-
-# 5. Configure environment variables
+# 3. Configure environment variables
 cp .env.example .env
 # Edit .env, fill in your LLM_API_KEY
 
-# 5. Start
-uvicorn app.main:app --host 0.0.0.0 --reload
-
-# 6. After confirming it works, pin Python version
-uv python pin $PYTHON_VERSION
+# 4. Start
+uv run uvicorn app.main:app --host 0.0.0.0 --reload
 ```
 
 ### Every Time You Start
 
 ```bash
 cd ai-workflow
-source .venv/bin/activate
-uvicorn app.main:app --host 0.0.0.0 --reload
-
-# When stopping development
-deactivate
+uv run uvicorn app.main:app --host 0.0.0.0 --reload
 ```
 
 ### Reset Project
 
 ```bash
-deactivate
 rm -rf .venv app/__pycache__
+uv sync
 
 # Optionally remove uv-managed Python 3.14
 # uv python uninstall 3.14
@@ -89,10 +76,35 @@ rm -rf .venv app/__pycache__
 ```bash
 curl -N -X POST http://localhost:8000/api/chat/ \
   -H "Content-Type: application/json" \
-  -d '{"message": "Hello"}'
+  -d '{"message": "你好，回复：1"}'
 ```
 
 Health check: `curl http://localhost:8000/health`
+
+## Dependency Management
+
+This project uses uv as the primary dependency manager.
+
+- `pyproject.toml` is the source of truth for direct dependencies.
+- `uv.lock` locks the full dependency tree for reproducible installs.
+- `requirements.txt` is not used. Use `uv export` only if a deployment platform requires it.
+
+Common commands:
+
+```bash
+uv add <package>
+uv add --dev <package>
+uv remove <package>
+uv sync
+uv lock --check
+uv sync --locked
+```
+
+If a platform requires `requirements.txt`, generate it instead of editing it manually:
+
+```bash
+uv export --format requirements.txt --no-hashes -o requirements.txt
+```
 
 ## Environment Variables
 
@@ -115,10 +127,12 @@ ai-workflow/
 │   │   └── schemas.py       # Pydantic request/response models
 ├── docs/
 │   └── plan.md              # Iteration plan (LangChain + LangGraph + pgvector)
-├── requirements.txt
+├── pyproject.toml          # Project metadata and direct dependencies
+├── uv.lock                 # Locked dependency tree
+├── .python-version         # Project Python version
 ├── .env.example
 ├── README.md
-└── README.zh.md
+└── README-zh.md
 ```
 
 ## Roadmap
