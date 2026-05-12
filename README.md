@@ -114,8 +114,7 @@ ai-workflow/
 │   ├── models/
 │   │   └── schemas.py       # Pydantic request/response models
 ├── docs/
-│   ├── plan-v1.md           # v1 iteration plan (hand-built engine + memory sim)
-│   └── plan-v2.md           # v2 iteration plan (LangChain + pgvector)
+│   └── plan.md              # Iteration plan (LangChain + LangGraph + pgvector)
 ├── requirements.txt
 ├── .env.example
 ├── README.md
@@ -132,7 +131,7 @@ ai-workflow/
 - **v0.6** — React frontend workbench
 - **v0.7** — Docker deployment + full docs
 
-See `docs/plan-v2.md` for detailed plans.
+See `docs/plan.md` for detailed plans.
 
 ## API Endpoints
 
